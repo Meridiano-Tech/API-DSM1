@@ -7,7 +7,7 @@ import io
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from app import app
+from src.app import app
 
 
 class TestesAPI(unittest.TestCase):

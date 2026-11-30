@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean
 
-DIRETORIO_DADOS = Path(__file__).resolve().parent / "dados"
+DIRETORIO_DADOS = Path(__file__).resolve().parent.parent / "dados"
 MODELO = "credit42-municipal-70-3.2"
 COTAS = {"Norte": 20, "Nordeste": 20, "Centro-Oeste": 10, "Sudeste": 10, "Sul": 10}
 MESES = tuple(f"{ano}-{mes:02d}" for ano in range(2024, 2027)

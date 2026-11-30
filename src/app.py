@@ -5,17 +5,24 @@ from functools import lru_cache
 from pathlib import Path
 
 from flask import Flask, request, jsonify, send_from_directory, Response, render_template_string
-from motor_score import DadosInconsistentes, MotorScore, MunicipioNaoEncontrado, MESES
-from servicos_dados import filtrar_municipios_socioeconomicos
+from src.motor_score import DadosInconsistentes, MotorScore, MunicipioNaoEncontrado, MESES
+from src.servicos_dados import filtrar_municipios_socioeconomicos
 import os
 import mysql.connector
 from dotenv import load_dotenv
 
 load_dotenv() 
 
-app = Flask(__name__, static_folder=None)
+app = Flask(__name__, template_folder="templates", static_folder="static")
 app.json.ensure_ascii = False
-RAIZ = Path(__file__).resolve().parent
+SRC = Path(__file__).resolve().parent
+RAIZ_PROJETO = SRC.parent
+PASTA_PAGINAS = SRC / 'templates'
+PASTAS_PUBLICAS = {
+    'css': SRC / 'static' / 'css',
+    'js': SRC / 'static' / 'js',
+    'dados': RAIZ_PROJETO / 'dados',
+}
 
 
 @lru_cache(maxsize=1)
@@ -40,15 +47,22 @@ EXTENSOES_PERMITIDAS = {
 
 @app.route('/')
 def index():
-    return send_from_directory(RAIZ, 'index.html')
+       return send_from_directory(PASTA_PAGINAS, 'index.html')
 
 
 @app.route('/<path:filename>')
 def arquivos_estaticos(filename):
     caminho = filename.replace('\\', '/')
-    partes = caminho.split('/')
-    if any(p.startswith('.') for p in partes) or '..' in partes:
-        return jsonify({"erro": "Acesso não permitido"}), 403
+    primeira, _, resto = caminho.partition('/')
+    if primeira in PASTAS_PUBLICAS and resto:
+        pasta, nome = PASTAS_PUBLICAS[primeira], resto
+    elif '/' not in caminho:
+        pasta, nome = PASTA_PAGINAS, caminho
+    else:
+        return jsonify({"erro": "Arquivo não encontrado"}), 404
+
+    if (pasta / nome).is_file():
+        return send_from_directory(pasta, nome)
 
     extensao = Path(caminho).suffix
     if extensao.lower() not in EXTENSOES_PERMITIDAS:

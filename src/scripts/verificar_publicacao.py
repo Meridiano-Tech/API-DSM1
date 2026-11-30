@@ -5,12 +5,17 @@ import time
 from hashlib import sha256
 from urllib.error import URLError
 from urllib.request import Request, urlopen
+from pathlib import Path
+import sys
 
-# Permite executar pelo caminho do script ou importar o módulo nos testes.
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 if __package__:
-    from .build_pages import DADOS_PUBLICOS, PAGINAS, ROOT
+    from .build_pages import DADOS_PUBLICOS, PAGINAS
 else:
-    from build_pages import DADOS_PUBLICOS, PAGINAS, ROOT
+    from src.scripts.build_pages import DADOS_PUBLICOS, PAGINAS
 
 
 def digest_interface(conteudo):
@@ -23,12 +28,17 @@ def verificar(url, tentativas=6):
         raise ValueError('Informe pelo menos uma tentativa.')
     manifesto = json.loads((ROOT / 'dados/run_manifest.json').read_text(encoding='utf-8'))
     pendentes = {f'dados/{nome}': manifesto['output_sha256'][nome] for nome in DADOS_PUBLICOS}
-    interface = [ROOT / pagina for pagina in PAGINAS]
-    for pasta, extensao in [('js', '*.js'), ('css', '*.css')]:
-        interface.extend((ROOT / pasta).rglob(extensao))
-    for arquivo in interface:
-        pendentes[arquivo.relative_to(ROOT).as_posix()] = digest_interface(arquivo.read_bytes())
+    # Mapeia caminhos locais (templates/ e static/) para as URLs publicadas na raiz do Pages
+    for pagina in PAGINAS:
+        arquivo = ROOT / "src"/ "templates" / pagina
+        pendentes[pagina] = digest_interface(arquivo.read_bytes())
 
+    for subpasta, extensao in [("css", "*.css"), ("js", "*.js")]:
+        pasta_local = ROOT / "src" / "static" / subpasta
+        for arquivo in pasta_local.rglob(extensao):
+            chave_url = f"{subpasta}/{arquivo.relative_to(pasta_local).as_posix()}"
+            pendentes[chave_url] = digest_interface(arquivo.read_bytes())
+            
     for tentativa in range(tentativas):
         for nome, esperado in list(pendentes.items()):
             endereco = f"{url.rstrip('/')}/{nome}?versao={esperado}"

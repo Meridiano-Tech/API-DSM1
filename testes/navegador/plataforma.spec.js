@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
   // Usa a biblioteca real da versão publicada, sem depender do CDN no teste.
   await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({
-    path: path.join(__dirname, '../../node_modules/chart.js/dist/chart.umd.js'),
+    path: path.join(__dirname, 'node_modules/chart.js/dist/chart.umd.js'),
     contentType: 'application/javascript',
   }));
 

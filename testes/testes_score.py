@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from motor_score import (
+from src.motor_score import (
     DIRETORIO_DADOS, MOTIVO_FALLBACK, SCORE_NEUTRO_FALLBACK,
     MotorScore, MunicipioNaoEncontrado,
 )

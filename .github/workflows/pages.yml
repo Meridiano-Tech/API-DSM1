@@ -29,28 +29,30 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: infra/requirements.txt
 
       - name: Instalar dependências
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r infra/requirements.txt
 
       - name: Executar testes
         run: python -m unittest discover -s testes -p "testes_*.py" -v
 
       - name: Gerar site estático
-        run: python scripts/build_pages.py
+        run: python src/scripts/build_pages.py
 
       - name: Configurar testes de interface
         uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
+          cache-dependency-path: testes/navegador/package.json
 
       - name: Validar fluxos antes da publicação
         run: |
           npm ci
           npx playwright install --with-deps chromium
           npm test
-
+        working-directory: testes/navegador
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -85,4 +87,4 @@ jobs:
       - name: Conferir os dados após a publicação
         env:
           URL_PUBLICADA: ${{ steps.deployment.outputs.page_url }}
-        run: python scripts/verificar_publicacao.py "$URL_PUBLICADA"
+        run: python src/scripts/verificar_publicacao.py "$URL_PUBLICADA"

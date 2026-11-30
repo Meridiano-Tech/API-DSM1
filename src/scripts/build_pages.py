@@ -7,11 +7,14 @@ import math
 import shutil
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.motor_score import MESES, REGIOES, MotorScore
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from src.motor_score import MESES, REGIOES, MotorScore
+
 SITE = ROOT / "_site"
 
 PAGINAS = (
@@ -35,6 +38,9 @@ SGS_ESTADUAL = {
 DADOS_PUBLICOS = ("dados_site.json", "perfil_radar.json")
 DADOS_COLAB = (*DADOS_PUBLICOS, "parameters.json", "municipal_metrics.csv")
 
+
+# Rotas que existem só no Flask (não no GitHub Pages); o validador não as checa.
+ROTAS_APENAS_FLASK = {"/listar"}
 
 def validar_exportacao_colab(origem):
     def ler_json(nome):
@@ -168,6 +174,9 @@ class ValidadorHTML(HTMLParser):
             # Ignora URLs externas, âncoras e recursos sem caminho local.
             if url.scheme or url.netloc or not url.path:
                 continue
+            
+            if url.path in ROTAS_APENAS_FLASK:
+                continue
 
             caminho = (SITE / unquote(url.path)).resolve()
 
@@ -183,7 +192,8 @@ class ValidadorHTML(HTMLParser):
 
 
 def copiar_pagina(nome):
-    origem = ROOT / nome
+    # Busca os HTMLs dentro de templates/, mas mantém na raiz de _site/
+    origem = ROOT / "src" / "templates" / nome
 
     if not origem.is_file():
         raise FileNotFoundError(f"Página não encontrada: {origem}")
@@ -192,9 +202,9 @@ def copiar_pagina(nome):
     shutil.copy2(origem, destino)
 
 
-def copiar_diretorio(nome):
-    origem = ROOT / nome
-    destino = SITE / nome
+def copiar_diretorio(origem_relativa, destino_nome):
+    origem = ROOT / origem_relativa
+    destino = SITE / destino_nome
 
     if not origem.is_dir():
         raise FileNotFoundError(f"Diretório não encontrado: {origem}")
@@ -232,8 +242,8 @@ def main():
     for pagina in PAGINAS:
         copiar_pagina(pagina)
 
-    copiar_diretorio("css")
-    copiar_diretorio("js")
+    copiar_diretorio("src/static/css", "css")
+    copiar_diretorio("src/static/js", "js")
     copiar_dados()
 
     # Impede que o GitHub Pages tente processar o site com Jekyll.

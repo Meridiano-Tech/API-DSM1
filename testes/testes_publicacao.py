@@ -5,7 +5,7 @@ import unittest
 from hashlib import sha256
 from pathlib import Path
 
-from scripts.build_pages import ROOT, validar_exportacao_colab
+from src.scripts.build_pages import ROOT, validar_exportacao_colab
 
 
 class TestesPublicacao(unittest.TestCase):
@@ -86,14 +86,18 @@ class TestesPublicacao(unittest.TestCase):
         from io import BytesIO
         from urllib.parse import urlsplit
         from unittest.mock import patch
-        from scripts.verificar_publicacao import verificar
+        from src.scripts.verificar_publicacao import verificar
 
         def resposta(req, timeout):
             caminho = urlsplit(req.full_url).path.lstrip('/')
             if caminho == 'js/dados.js':
                 return BytesIO(b'// versao anterior')
-            return BytesIO((ROOT / caminho).read_bytes())
+            pasta, _, resto = caminho.partition('/')
+            origem = {'css': ROOT / 'src' / 'static' / 'css', 'js': ROOT / 'src' / 'static' / 'js',
+                      'dados': ROOT / 'dados'}.get(pasta)
+            arquivo = origem / resto if origem else ROOT / 'src' / 'templates' / caminho
+            return BytesIO(arquivo.read_bytes())
 
-        with patch('scripts.verificar_publicacao.urlopen', side_effect=resposta):
+        with patch('src.scripts.verificar_publicacao.urlopen', side_effect=resposta):
             with self.assertRaisesRegex(SystemExit, 'js/dados.js'):
                 verificar('https://pages.example', tentativas=1)

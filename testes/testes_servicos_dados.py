@@ -5,7 +5,7 @@ from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from servicos_dados import (
+from src.servicos_dados import (
     consultar_serie_bcb,
     obter_inadimplencia_regional_bcb,
     classificar_porte_populacao,
@@ -71,7 +71,7 @@ class TestesServicosDados(unittest.TestCase):
         self.assertEqual(filtrar_municipios_socioeconomicos({'busca': 'inexistente'})['total'], 0)
 
     def test_falha_na_coleta_nao_inventa_inadimplencia(self):
-        with patch('servicos_dados.consultar_serie_bcb', return_value=[]):
+        with patch('src.servicos_dados.consultar_serie_bcb', return_value=[]):
             taxa_norte = obter_inadimplencia_regional_bcb('Norte')
             self.assertIsNone(taxa_norte)
         self.assertIsNone(obter_inadimplencia_regional_bcb('Inválida'))
