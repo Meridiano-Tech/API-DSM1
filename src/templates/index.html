@@ -75,6 +75,16 @@
             <option value="2024">Ano 2024</option>
             <option value="todos">Todos os Anos</option>
           </select>
+          <button id="btn-exportar-csv" type="button" class="btn-exportar-dashboard"
+            title="Exportar dados filtrados em CSV estruturado">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Exportar CSV
+          </button>
           <button id="btn-exportar-pdf" class="btn-exportar-dashboard"
             title="Gerar relatório PDF com os dados e gráficos do dashboard">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -157,8 +167,7 @@
         <div class="filtro-item-status">
           <span class="badge-status-filtros" id="badge-total-filtrado">Carregando…</span>
         </div>
-        <button id="btn-exportar-csv" type="button" class="btn-exportar-dashboard">Exportar ranking municipal</button>
-      </div>
+        
 
 
       <!-- 2 Gráficos no Estilo do Mockup (alimentados dinamicamente via js/visao-geral.js) -->
