@@ -45,12 +45,12 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: testes/navegador/package.json
+          cache-dependency-path: testes/navegador/package-lock.json
 
       - name: Validar sintaxe JavaScript
         shell: bash
         run: |
-          for arquivo in js/*.js; do
+          for arquivo in src/static/js/*.js; do
             node --check "$arquivo"
           done
 
